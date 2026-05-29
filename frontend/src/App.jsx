@@ -1,15 +1,12 @@
 import { useState } from "react";
 
+const API_URL = "https://ai-compiler-system-7pzs.onrender.com";
+
 export default function App() {
-
   const [prompt, setPrompt] = useState("");
-
   const [loading, setLoading] = useState(false);
-
   const [result, setResult] = useState(null);
-
   const [metrics, setMetrics] = useState(null);
-
   const [benchmarks, setBenchmarks] = useState(null);
 
   // =====================================================
@@ -17,23 +14,21 @@ export default function App() {
   // =====================================================
 
   const generateApp = async () => {
-
     if (!prompt) return;
 
     setLoading(true);
 
     try {
-
       const response = await fetch(
-        "http://127.0.0.1:8000/generate",
+        `${API_URL}/generate`,
         {
           method: "POST",
           headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            prompt
-          })
+            prompt,
+          }),
         }
       );
 
@@ -42,13 +37,10 @@ export default function App() {
       setResult(data);
 
       fetchMetrics();
-
       fetchBenchmarks();
 
     } catch (error) {
-
-      console.log(error);
-
+      console.log("Generate Error:", error);
     }
 
     setLoading(false);
@@ -59,11 +51,9 @@ export default function App() {
   // =====================================================
 
   const fetchMetrics = async () => {
-
     try {
-
       const response = await fetch(
-        "http://127.0.0.1:8000/metrics"
+        `${API_URL}/metrics`
       );
 
       const data = await response.json();
@@ -71,8 +61,7 @@ export default function App() {
       setMetrics(data);
 
     } catch (error) {
-
-      console.log(error);
+      console.log("Metrics Error:", error);
     }
   };
 
@@ -81,11 +70,9 @@ export default function App() {
   // =====================================================
 
   const fetchBenchmarks = async () => {
-
     try {
-
       const response = await fetch(
-        "http://127.0.0.1:8000/benchmarks"
+        `${API_URL}/benchmarks`
       );
 
       const data = await response.json();
@@ -93,8 +80,7 @@ export default function App() {
       setBenchmarks(data);
 
     } catch (error) {
-
-      console.log(error);
+      console.log("Benchmarks Error:", error);
     }
   };
 
@@ -103,31 +89,26 @@ export default function App() {
   // =====================================================
 
   return (
-
     <div
       style={{
         minHeight: "100vh",
         background: "#020617",
         color: "white",
         padding: "40px",
-        fontFamily: "Inter, sans-serif"
+        fontFamily: "Inter, sans-serif",
       }}
     >
-
-      {/* ========================================= */}
       {/* HEADER */}
-      {/* ========================================= */}
 
       <div
         style={{
-          marginBottom: "40px"
+          marginBottom: "40px",
         }}
       >
-
         <h1
           style={{
             fontSize: "48px",
-            marginBottom: "10px"
+            marginBottom: "10px",
           }}
         >
           AI Compiler System
@@ -136,17 +117,14 @@ export default function App() {
         <p
           style={{
             color: "#94a3b8",
-            fontSize: "18px"
+            fontSize: "18px",
           }}
         >
           Natural Language → Structured Config → Executable Runtime
         </p>
-
       </div>
 
-      {/* ========================================= */}
       {/* PROMPT BOX */}
-      {/* ========================================= */}
 
       <div
         style={{
@@ -154,10 +132,9 @@ export default function App() {
           padding: "24px",
           borderRadius: "20px",
           marginBottom: "30px",
-          border: "1px solid #1e293b"
+          border: "1px solid #1e293b",
         }}
       >
-
         <textarea
           placeholder="Build a CRM with login, dashboard, analytics and premium payments..."
           value={prompt}
@@ -171,7 +148,7 @@ export default function App() {
             padding: "20px",
             color: "white",
             fontSize: "16px",
-            outline: "none"
+            outline: "none",
           }}
         />
 
@@ -185,296 +162,234 @@ export default function App() {
             borderRadius: "14px",
             color: "white",
             fontSize: "16px",
-            cursor: "pointer"
+            cursor: "pointer",
           }}
         >
-          {
-            loading
-              ? "Generating..."
-              : "Generate Application"
-          }
+          {loading
+            ? "Generating..."
+            : "Generate Application"}
         </button>
-
       </div>
 
-      {/* ========================================= */}
       {/* PIPELINE */}
-      {/* ========================================= */}
 
-      {
-        result && (
+      {result && (
+        <div
+          style={{
+            marginBottom: "30px",
+          }}
+        >
+          <h2
+            style={{
+              marginBottom: "20px",
+            }}
+          >
+            Pipeline Execution
+          </h2>
 
           <div
             style={{
-              marginBottom: "30px"
+              display: "flex",
+              gap: "16px",
+              flexWrap: "wrap",
             }}
           >
-
-            <h2
-              style={{
-                marginBottom: "20px"
-              }}
-            >
-              Pipeline Execution
-            </h2>
-
-            <div
-              style={{
-                display: "flex",
-                gap: "16px",
-                flexWrap: "wrap"
-              }}
-            >
-
-              {
-                result.logs.map((log, index) => (
-
-                  <div
-                    key={index}
-                    style={{
-                      background: "#111827",
-                      padding: "16px",
-                      borderRadius: "14px",
-                      border: "1px solid #1e293b"
-                    }}
-                  >
-                    {log}
-                  </div>
-
-                ))
-              }
-
-            </div>
-
-          </div>
-        )
-      }
-
-      {/* ========================================= */}
-      {/* METRICS */}
-      {/* ========================================= */}
-
-      {
-        metrics && (
-
-          <div
-            style={{
-              marginBottom: "30px"
-            }}
-          >
-
-            <h2
-              style={{
-                marginBottom: "20px"
-              }}
-            >
-              System Metrics
-            </h2>
-
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))",
-                gap: "20px"
-              }}
-            >
-
-              <MetricCard
-                title="Requests"
-                value={metrics.total_requests}
-              />
-
-              <MetricCard
-                title="Success Rate"
-                value={`${metrics.success_rate}%`}
-              />
-
-              <MetricCard
-                title="Average Latency"
-                value={`${metrics.average_latency}s`}
-              />
-
-            </div>
-
-          </div>
-        )
-      }
-
-      {/* ========================================= */}
-      {/* BENCHMARKS */}
-      {/* ========================================= */}
-
-      {
-        benchmarks && (
-
-          <div
-            style={{
-              marginBottom: "30px"
-            }}
-          >
-
-            <h2
-              style={{
-                marginBottom: "20px"
-              }}
-            >
-              Benchmark Evaluation
-            </h2>
-
-            <div
-              style={{
-                background: "#0f172a",
-                padding: "24px",
-                borderRadius: "20px",
-                border: "1px solid #1e293b"
-              }}
-            >
-
-              <p>Total Tests: {benchmarks.total_tests}</p>
-
-              <p>
-                Success Rate: {benchmarks.success_rate}%
-              </p>
-
-              <p>
-                Average Latency: {benchmarks.average_latency}s
-              </p>
-
-            </div>
-
-          </div>
-        )
-      }
-
-      {/* ========================================= */}
-      {/* GENERATED FILES */}
-      {/* ========================================= */}
-
-      {
-        result?.runtime && (
-
-          <div
-            style={{
-              marginBottom: "30px"
-            }}
-          >
-
-            <h2
-              style={{
-                marginBottom: "20px"
-              }}
-            >
-              Generated Runtime Files
-            </h2>
-
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "14px"
-              }}
-            >
-
-              {
-                result.runtime.generated_files.map(
-                  (file, index) => (
-
-                    <div
-                      key={index}
-                      style={{
-                        background: "#111827",
-                        padding: "18px",
-                        borderRadius: "14px",
-                        border: "1px solid #1e293b"
-                      }}
-                    >
-                      {file}
-                    </div>
-
-                  )
-                )
-              }
-
-            </div>
-
-          </div>
-        )
-      }
-
-      {/* ========================================= */}
-      {/* FINAL JSON */}
-      {/* ========================================= */}
-
-      {
-        result && (
-
-          <div>
-
-            <h2
-              style={{
-                marginBottom: "20px"
-              }}
-            >
-              Generated Schema
-            </h2>
-
-            <div
-              style={{
-                background: "#0f172a",
-                padding: "24px",
-                borderRadius: "20px",
-                overflowX: "auto",
-                border: "1px solid #1e293b"
-              }}
-            >
-
-              <pre
+            {result.logs?.map((log, index) => (
+              <div
+                key={index}
                 style={{
-                  color: "#38bdf8",
-                  fontSize: "14px"
+                  background: "#111827",
+                  padding: "16px",
+                  borderRadius: "14px",
+                  border: "1px solid #1e293b",
                 }}
               >
-                {
-                  JSON.stringify(
-                    result,
-                    null,
-                    2
-                  )
-                }
-              </pre>
-
-            </div>
-
+                {log}
+              </div>
+            ))}
           </div>
-        )
-      }
+        </div>
+      )}
 
+      {/* METRICS */}
+
+      {metrics && (
+        <div
+          style={{
+            marginBottom: "30px",
+          }}
+        >
+          <h2
+            style={{
+              marginBottom: "20px",
+            }}
+          >
+            System Metrics
+          </h2>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns:
+                "repeat(auto-fit,minmax(220px,1fr))",
+              gap: "20px",
+            }}
+          >
+            <MetricCard
+              title="Requests"
+              value={metrics.total_requests}
+            />
+
+            <MetricCard
+              title="Success Rate"
+              value={`${metrics.success_rate}%`}
+            />
+
+            <MetricCard
+              title="Average Latency"
+              value={`${metrics.average_latency}s`}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* BENCHMARKS */}
+
+      {benchmarks && (
+        <div
+          style={{
+            marginBottom: "30px",
+          }}
+        >
+          <h2
+            style={{
+              marginBottom: "20px",
+            }}
+          >
+            Benchmark Evaluation
+          </h2>
+
+          <div
+            style={{
+              background: "#0f172a",
+              padding: "24px",
+              borderRadius: "20px",
+              border: "1px solid #1e293b",
+            }}
+          >
+            <p>Total Tests: {benchmarks.total_tests}</p>
+
+            <p>
+              Success Rate: {benchmarks.success_rate}%
+            </p>
+
+            <p>
+              Average Latency: {benchmarks.average_latency}s
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* GENERATED FILES */}
+
+      {result?.runtime && (
+        <div
+          style={{
+            marginBottom: "30px",
+          }}
+        >
+          <h2
+            style={{
+              marginBottom: "20px",
+            }}
+          >
+            Generated Runtime Files
+          </h2>
+
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "14px",
+            }}
+          >
+            {result.runtime.generated_files?.map(
+              (file, index) => (
+                <div
+                  key={index}
+                  style={{
+                    background: "#111827",
+                    padding: "18px",
+                    borderRadius: "14px",
+                    border: "1px solid #1e293b",
+                  }}
+                >
+                  {file}
+                </div>
+              )
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* FINAL JSON */}
+
+      {result && (
+        <div>
+          <h2
+            style={{
+              marginBottom: "20px",
+            }}
+          >
+            Generated Schema
+          </h2>
+
+          <div
+            style={{
+              background: "#0f172a",
+              padding: "24px",
+              borderRadius: "20px",
+              overflowX: "auto",
+              border: "1px solid #1e293b",
+            }}
+          >
+            <pre
+              style={{
+                color: "#38bdf8",
+                fontSize: "14px",
+              }}
+            >
+              {JSON.stringify(
+                result,
+                null,
+                2
+              )}
+            </pre>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
-
 
 // =====================================================
 // METRIC CARD
 // =====================================================
 
 function MetricCard({ title, value }) {
-
   return (
-
     <div
       style={{
         background: "#0f172a",
         padding: "24px",
         borderRadius: "20px",
-        border: "1px solid #1e293b"
+        border: "1px solid #1e293b",
       }}
     >
-
       <p
         style={{
           color: "#94a3b8",
-          marginBottom: "10px"
+          marginBottom: "10px",
         }}
       >
         {title}
@@ -482,12 +397,11 @@ function MetricCard({ title, value }) {
 
       <h2
         style={{
-          fontSize: "32px"
+          fontSize: "32px",
         }}
       >
         {value}
       </h2>
-
     </div>
   );
 }
